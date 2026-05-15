@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamizajes y Reportes Osteomusculares · CD Itagüí · Dashboard de Auditoría</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f5f4;
+  --panel:#ffffff;
+  --ink:#0a0a0a;
+  --ink-2:#171717;
+  --ink-3:#262626;
+  --muted:#737373;
+  --muted-2:#a3a3a3;
+  --line:#e7e5e4;
+  --line-2:#d6d3d1;
+  --dark-900:#0a0a0a;
+  --dark-800:#171717;
+  --dark-700:#262626;
+  --dark-600:#404040;
+  --orange:#f97316;
+  --orange-dk:#ea580c;
+  --orange-lt:#fed7aa;
+  --amber:#fbbf24;
+  --amber-dk:#d97706;
+  --yellow:#facc15;
+  --green:#16a34a;
+  --green-dk:#15803d;
+  --red:#dc2626;
+  --red-dk:#991b1b;
+  --red-lt:#fecaca;
+  --slate:#64748b;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.tabular{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+.header{
+  background:#0a0a0a;color:#fff;padding:18px 32px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  position:relative;border-bottom:3px solid var(--orange);
+}
+.header-left{display:flex;align-items:center;gap:14px;min-width:0}
+.header-icon{
+  width:46px;height:46px;border-radius:9px;
+  background:linear-gradient(135deg,var(--amber),var(--orange));
+  display:grid;place-items:center;flex-shrink:0;
+  font-weight:800;font-size:22px;color:#171717;
+  box-shadow:0 4px 14px rgba(249,115,22,.35);
+}
+.header-icon svg{width:24px;height:24px;color:#171717}
+.header h1{font-size:20px;font-weight:800;letter-spacing:-.3px;line-height:1.2;color:#fff}
+.header .sub{
+  font-size:12.5px;color:#a3a3a3;font-weight:500;margin-top:3px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.header .sub b{color:#fff;font-weight:600;background:rgba(255,255,255,.08);padding:1px 8px;border-radius:5px;font-size:11px}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filter{display:flex;align-items:center;gap:8px;color:#a3a3a3;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.filter svg{width:14px;height:14px;color:var(--orange)}
+.filter select{
+  background:#fff;border:none;border-radius:7px;padding:8px 28px 8px 12px;
+  font-family:inherit;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23404040' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;background-size:13px;
+  min-width:140px;text-transform:none;letter-spacing:0;
+}
+.badge-pill{
+  background:var(--orange);color:#fff;font-weight:700;font-size:13.5px;
+  padding:8px 16px;border-radius:999px;
+  box-shadow:0 0 0 3px rgba(249,115,22,.22);
+}
+.badge-pill.good{background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.22)}
+.badge-pill.bad{background:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.22)}
+.badge-corner{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;padding:8px 14px;border-radius:7px;font-weight:600;font-size:13px}
+
+.tabs{
+  background:#0a0a0a;padding:0 32px;display:flex;gap:4px;
+  overflow-x:auto;border-bottom:1px solid #1f1f1f;
+}
+.tab{
+  color:#a3a3a3;background:none;border:none;cursor:pointer;
+  padding:13px 18px;font-family:inherit;font-size:13px;font-weight:600;
+  position:relative;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:color .15s;
+}
+.tab svg{width:15px;height:15px;opacity:.7}
+.tab:hover{color:#fff}
+.tab:hover svg{opacity:1}
+.tab.active{color:#fff}
+.tab.active svg{color:var(--orange);opacity:1}
+.tab.active::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;
+  background:var(--amber);border-radius:3px 3px 0 0;
+}
+
+.main{padding:24px 32px;max-width:1600px;margin:0 auto}
+
+.alert{
+  background:linear-gradient(95deg,#fef2f2,#fff7ed);border-left:5px solid var(--orange);
+  border-radius:var(--radius);padding:16px 22px;margin-bottom:22px;
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);
+}
+.alert .icon{
+  width:42px;height:42px;border-radius:50%;background:#ffedd5;color:var(--orange-dk);
+  display:grid;place-items:center;flex-shrink:0;
+}
+.alert .icon svg{width:22px;height:22px}
+.alert h3{font-size:14px;font-weight:800;color:#7c2d12;letter-spacing:-.2px}
+.alert p{font-size:12.5px;color:var(--ink-2);margin-top:2px;font-weight:500}
+.alert p b{color:var(--red-dk)}
+
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:22px}
+.kpi{
+  background:var(--panel);border-radius:var(--radius);padding:20px 22px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+  border-left:4px solid var(--orange);
+  transition:transform .2s,box-shadow .2s;cursor:pointer;
+}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.kpi.amber{border-left-color:var(--amber)}
+.kpi.red{border-left-color:var(--red)}
+.kpi.dark{border-left-color:var(--dark-800)}
+.kpi.green{border-left-color:var(--green)}
+.kpi-val{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1;color:var(--ink)}
+.kpi.red .kpi-val{color:var(--red)}
+.kpi.amber .kpi-val{color:var(--amber-dk)}
+.kpi.dark .kpi-val{color:var(--dark-800)}
+.kpi.green .kpi-val{color:var(--green-dk)}
+.kpi-label{font-size:13px;font-weight:700;color:var(--ink-2);margin-top:10px}
+.kpi-sub{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:500}
+.kpi::after{
+  content:"→";position:absolute;top:14px;right:18px;
+  font-size:18px;font-weight:700;color:var(--muted-2);
+  opacity:0;transition:opacity .2s,transform .2s,color .2s;
+}
+.kpi:hover::after{opacity:1;transform:translateX(2px);color:var(--orange)}
+.kpi:focus{outline:none}
+.kpi:focus-visible{box-shadow:0 0 0 3px rgba(249,115,22,.35),var(--shadow-lg);outline:none}
+button.kpi{
+  text-align:left;font:inherit;color:inherit;width:100%;
+  background:var(--panel);border:none;border-left:4px solid var(--orange);
+}
+
+.panel{background:var(--panel);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+.panel + .panel{margin-top:18px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-title{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--ink-2);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.panel-title::before{content:"";width:3px;height:14px;background:var(--orange);border-radius:2px}
+.panel-desc{font-size:12px;color:var(--muted);margin-top:3px;font-weight:500;text-transform:none;letter-spacing:0;padding-left:11px}
+
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.grid-2-equal{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+@media (max-width:1100px){.grid-2,.grid-2-equal,.grid-3{grid-template-columns:1fr}}
+
+.chart-wrap{position:relative;height:360px}
+.chart-wrap.tall{height:440px}
+.chart-wrap.short{height:240px}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{
+  background:#171717;text-align:left;padding:11px 14px;font-weight:700;font-size:11px;
+  letter-spacing:.6px;color:#e5e5e5;text-transform:uppercase;
+  border-bottom:1px solid #262626;position:sticky;top:0;z-index:1;
+}
+.tbl th.num{text-align:right}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+.tbl tr:hover td{background:#fafaf9}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll-area{max-height:580px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.tag.tag-green{background:#dcfce7;color:#14532d}
+.tag.tag-red{background:#fee2e2;color:#7f1d1d}
+.tag.tag-amber{background:#fef3c7;color:#78350f}
+.tag.tag-orange{background:#ffedd5;color:#7c2d12}
+.tag.tag-dark{background:#171717;color:#fff}
+.tag.tag-slate{background:#e5e5e5;color:#262626}
+.tag.tag-blue{background:#dbeafe;color:#1e40af}
+
+.bar-cell{display:flex;align-items:center;gap:10px}
+.bar-cell .barbg{flex:1;height:6px;background:#e7e5e4;border-radius:3px;overflow:hidden;min-width:60px}
+.bar-cell .barfill{height:100%;background:linear-gradient(90deg,var(--orange),var(--amber))}
+.bar-cell .barfill.good{background:linear-gradient(90deg,var(--green),#22c55e)}
+.bar-cell .barfill.bad{background:linear-gradient(90deg,var(--red),#f87171)}
+.bar-cell .pcttxt{min-width:42px;text-align:right;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
+
+.search-bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.search-bar input,.search-bar select{
+  padding:9px 12px;border:1px solid var(--line-2);border-radius:8px;font-family:inherit;
+  font-size:13px;background:#fff;color:var(--ink);min-width:160px;
+}
+.search-bar input{flex:1;min-width:220px}
+.search-bar input:focus,.search-bar select:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+.search-bar .count{font-size:12px;color:var(--muted);font-weight:600}
+
+.tab-content{display:none;animation:fadeIn .25s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.footer{padding:24px 32px;text-align:center;color:var(--muted);font-size:11.5px;font-weight:500;border-top:1px solid var(--line)}
+
+@media print{
+  body{background:#fff}
+  .tabs{display:none}
+  .tab-content{display:block !important;page-break-after:always}
+  .header,.tabs{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+    <div>
+      <h1>Tamizajes y Reportes Osteomusculares · Dashboard de Auditoría</h1>
+      <div class="sub">
+        <span>Pilar SST · I Semestre 2026</span>
+        <span>·</span>
+        <b id="meta-total">300 personas tamizadas</b>
+        <span>·</span>
+        <b>CD Itagüí · Regional Andes</b>
+      </div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>CD:</span>
+      <select disabled><option>CD Itagüí</option></select>
+    </div>
+    <div class="filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Cargo:</span>
+      <select id="filter-cargo"><option value="">Todos</option></select>
+    </div>
+    <div class="badge-pill good" id="kpi-badge">84% Sin Afectación</div>
+    <div class="badge-corner">SST · Itagüí 2026</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="general">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Vista General
+  </button>
+  <button class="tab" data-tab="afectaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Afectaciones
+  </button>
+  <button class="tab" data-tab="imc">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    IMC y Salud
+  </button>
+  <button class="tab" data-tab="demografia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Demografía
+  </button>
+  <button class="tab" data-tab="cargos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+    Por Cargo
+  </button>
+  <button class="tab" data-tab="detalle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Detalle Personal
+  </button>
+</nav>
+
+<main class="main">
+
+  <section class="alert">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div style="flex:1">
+      <h3>Hallazgos relevantes</h3>
+      <p><b>48 personas (16%) reportan afectación osteomuscular</b> · <b>129 personas (43%) presentan sobrepeso u obesidad</b> · Correlación: en personas con <b>Obesidad el 39.4%</b> reporta afectación vs 8.6% en peso normal (≈5× más riesgo)</p>
+    </div>
+  </section>
+
+  <section class="kpi-row" id="kpi-row"></section>
+
+  <!-- ============ VISTA GENERAL ============ -->
+  <section class="tab-content active" data-tab="general">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Afectaciones osteomusculares · personas con dolor o molestias</div>
+          <div class="panel-desc">Últimos 6 meses · 48 personas con afectación de un total de 300</div>
+        </div></div>
+        <div class="chart-wrap tall"><canvas id="chartAfec"></canvas></div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-head"><div>
+            <div class="panel-title">Salud osteomuscular</div>
+            <div class="panel-desc">Distribución general</div>
+          </div></div>
+          <div class="chart-wrap short"><canvas id="chartSaludDonut"></canvas></div>
+        </div>
+        <div class="panel" style="margin-top:18px">
+          <div class="panel-head"><div>
+            <div class="panel-title">IMC · Distribución</div>
+            <div class="panel-desc">Interpretación nutricional</div>
+          </div></div>
+          <div class="chart-wrap short"><canvas id="chartIMCDonut"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><div>
+        <div class="panel-title">Correlación IMC × Afectación osteomuscular</div>
+        <div class="panel-desc">El riesgo de afectación aumenta con el sobrepeso y la obesidad</div>
+      </div></div>
+      <div class="chart-wrap"><canvas id="chartIMCxAfec"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ============ AFECTACIONES ============ -->
+  <section class="tab-content" data-tab="afectaciones">
+    <div class="panel">
+      <div class="panel-head"><div>
+        <div class="panel-title">Detalle por parte del cuerpo</div>
+        <div class="panel-desc">Frecuencia y porcentaje sobre los 300 tamizados</div>
+      </div></div>
+      <table class="tbl" id="tblAfec">
+        <thead><tr>
+          <th>#</th><th>Parte del cuerpo</th>
+          <th class="num">Personas</th><th class="num">% sobre 300</th>
+          <th>Severidad relativa</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="grid-2-equal" style="margin-top:18px">
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Afectación por rango de edad</div>
+          <div class="panel-desc">% de personas con afectación dentro de cada rango</div>
+        </div></div>
+        <div class="chart-wrap"><canvas id="chartAfecEdad"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Afectación por género</div>
+          <div class="panel-desc">% de afectación dentro de cada grupo</div>
+        </div></div>
+        <div class="chart-wrap"><canvas id="chartAfecGenero"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IMC Y SALUD ============ -->
+  <section class="tab-content" data-tab="imc">
+    <div class="grid-2-equal">
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Distribución IMC</div>
+          <div class="panel-desc">Interpretación nutricional</div>
+        </div></div>
+        <div class="chart-wrap"><canvas id="chartIMCBar"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Riesgo: IMC × Afectación</div>
+          <div class="panel-desc">% de personas con afectación dentro de cada categoría IMC</div>
+        </div></div>
+        <div class="chart-wrap"><canvas id="chartIMCRisk"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><div>
+        <div class="panel-title">Tabla cruzada · IMC × Afectación osteomuscular</div>
+      </div></div>
+      <table class="tbl" id="tblIMC">
+        <thead><tr>
+          <th>IMC</th>
+          <th class="num">Total</th>
+          <th class="num">Con afectación</th>
+          <th class="num">% sobre IMC</th>
+          <th>Riesgo</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ DEMOGRAFIA ============ -->
+  <section class="tab-content" data-tab="demografia">
+    <div class="grid-3">
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Género</div>
+          <div class="panel-desc">Distribución</div>
+        </div></div>
+        <div class="chart-wrap short"><canvas id="chartGenero"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Rango de edad</div>
+          <div class="panel-desc">Pirámide etaria</div>
+        </div></div>
+        <div class="chart-wrap short"><canvas id="chartEdad"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="panel-title">Operación</div>
+          <div class="panel-desc">UC / OL / UDC / N/A</div>
+        </div></div>
+        <div class="chart-wrap short"><canvas id="chartOperacion"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CARGOS ============ -->
+  <section class="tab-content" data-tab="cargos">
+    <div class="panel">
+      <div class="panel-head"><div>
+        <div class="panel-title">Familia de cargo · Afectación y sobrepeso/obesidad</div>
+        <div class="panel-desc">Agrupación de cargos por familia funcional</div>
+      </div></div>
+      <div class="chart-wrap"><canvas id="chartCargoFam"></canvas></div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><div>
+        <div class="panel-title">Tabla por familia de cargo</div>
+      </div></div>
+      <table class="tbl" id="tblCargoFam">
+        <thead><tr>
+          <th>Familia</th>
+          <th class="num">Personas</th>
+          <th class="num">Con afectación</th>
+          <th class="num">% afec.</th>
+          <th class="num">Sobrep./Obes.</th>
+          <th class="num">% S/O</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><div>
+        <div class="panel-title">Detalle por cargo específico</div>
+        <div class="panel-desc">Cargos con 2 o más personas</div>
+      </div></div>
+      <table class="tbl" id="tblCargoDet">
+        <thead><tr>
+          <th>Cargo</th>
+          <th class="num">Personas</th>
+          <th class="num">Con afectación</th>
+          <th>% afectación</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ DETALLE ============ -->
+  <section class="tab-content" data-tab="detalle">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Detalle personal · 300 tamizados</div>
+          <div class="panel-desc">Filtra por afectación, IMC o cargo · buscador libre</div>
+        </div>
+        <span class="tag tag-orange mono" id="detalle-count">300 personas</span>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="search-colab" placeholder="🔍 Buscar nombre, cargo, IMC o afectación…">
+        <select id="filter-afec"><option value="">Todas las afectaciones</option></select>
+        <select id="filter-imc"><option value="">Todos IMC</option></select>
+        <select id="filter-solo-afec">
+          <option value="all">Todos</option>
+          <option value="afec">Solo con afectación</option>
+          <option value="sin">Solo sin afectación</option>
+        </select>
+        <span class="count" id="colab-shown"></span>
+      </div>
+      <div class="scroll-area">
+        <table class="tbl" id="tblDetalle">
+          <thead><tr>
+            <th>Nombre</th>
+            <th>Género</th>
+            <th>Edad</th>
+            <th>Cargo</th>
+            <th>IMC</th>
+            <th>Afectación</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  Auditoría SST · Tamizajes y Reportes Osteomusculares · CD Itagüí · Generado <span id="gen-date"></span>
+</footer>
+
+<script id="dataPayload" type="application/json">{"meta":{"cd":"CD Itagüí","regional":"Andes","semestre":"I Semestre 2026","total":300,"cargos":38},"kpi":{"total":300,"con_afectacion":48,"pct_con_afectacion":16.0,"pct_sin_afectacion":84.0,"sobrepeso_obesidad":129,"pct_so":43.0,"edad_prom":37.0,"pct_pesonormal":54.3},"afectaciones":[{"parte":"Hombros","count":13,"pct":4.3},{"parte":"Varias Articulaciones","count":9,"pct":3.0},{"parte":"Columna","count":8,"pct":2.7},{"parte":"Rodilla","count":7,"pct":2.3},{"parte":"Pie","count":4,"pct":1.3},{"parte":"Cadera","count":4,"pct":1.3},{"parte":"Mano","count":1,"pct":0.3},{"parte":"Codos","count":1,"pct":0.3},{"parte":"Muñeca","count":1,"pct":0.3}],"imc":[{"tipo":"Normal","count":163,"pct":54.3},{"tipo":"Sobrepeso","count":96,"pct":32.0},{"tipo":"Obesidad","count":33,"pct":11.0},{"tipo":"Infrapeso","count":7,"pct":2.3},{"tipo":"Sin dato","count":1,"pct":0.3}],"genero":[{"tipo":"Masculino","count":276,"pct":92.0},{"tipo":"Femenino","count":24,"pct":8.0}],"rango_edad":[{"rango":"18 a 20 años","count":11,"pct":3.7,"con_afec":1,"pct_afec":9.1},{"rango":"21 a 30 años","count":101,"pct":33.7,"con_afec":4,"pct_afec":4.0},{"rango":"31 a 40 años","count":78,"pct":26.0,"con_afec":15,"pct_afec":19.2},{"rango":"41 a 50 años","count":64,"pct":21.3,"con_afec":13,"pct_afec":20.3},{"rango":"51 a 60 años","count":35,"pct":11.7,"con_afec":12,"pct_afec":34.3},{"rango":"Mayor a 60","count":11,"pct":3.7,"con_afec":3,"pct_afec":27.3}],"operacion":[{"tipo":"UC","count":229,"pct":76.3},{"tipo":"No aplica","count":55,"pct":18.3},{"tipo":"OL","count":11,"pct":3.7},{"tipo":"UDC","count":5,"pct":1.7}],"cargo_familia":[{"familia":"Auxiliares","count":117,"con_afec":16,"pct_afec":13.7,"sobrepeso_obesidad":43,"pct_so":36.8},{"familia":"Conductores","count":95,"con_afec":18,"pct_afec":18.9,"sobrepeso_obesidad":46,"pct_so":48.4},{"familia":"RR","count":31,"con_afec":8,"pct_afec":25.8,"sobrepeso_obesidad":21,"pct_so":67.7},{"familia":"Otros","count":25,"con_afec":5,"pct_afec":20.0,"sobrepeso_obesidad":10,"pct_so":40.0},{"familia":"Responsables","count":16,"con_afec":1,"pct_afec":6.2,"sobrepeso_obesidad":3,"pct_so":18.8},{"familia":"Bodega","count":8,"con_afec":0,"pct_afec":0.0,"sobrepeso_obesidad":0,"pct_so":0.0},{"familia":"Coordinación","count":8,"con_afec":0,"pct_afec":0.0,"sobrepeso_obesidad":6,"pct_so":75.0}],"cargo_detalle":[{"cargo":"Conductor","count":66,"con_afec":18,"pct_afec":27.3},{"cargo":"Auxiliar","count":61,"con_afec":13,"pct_afec":21.3},{"cargo":"Auxiliar de reparto","count":44,"con_afec":3,"pct_afec":6.8},{"cargo":"RR","count":28,"con_afec":8,"pct_afec":28.6},{"cargo":"Conductor reparto","count":17,"con_afec":0,"pct_afec":0.0},{"cargo":"Responsable reparto","count":15,"con_afec":0,"pct_afec":0.0},{"cargo":"Coordinador","count":8,"con_afec":0,"pct_afec":0.0},{"cargo":"Conductor RR","count":7,"con_afec":0,"pct_afec":0.0},{"cargo":"Auxiliar de ruta","count":6,"con_afec":0,"pct_afec":0.0},{"cargo":"Auxiliar SST/NPS","count":5,"con_afec":0,"pct_afec":0.0},{"cargo":"Conductor noche","count":5,"con_afec":0,"pct_afec":0.0},{"cargo":"Bodega","count":4,"con_afec":0,"pct_afec":0.0},{"cargo":"Bodega noche","count":4,"con_afec":0,"pct_afec":0.0},{"cargo":"Torre De Control","count":3,"con_afec":0,"pct_afec":0.0},{"cargo":"Asesora Tat","count":2,"con_afec":1,"pct_afec":50.0},{"cargo":"Verificador","count":2,"con_afec":1,"pct_afec":50.0},{"cargo":"Jefe De Operaciones","count":2,"con_afec":0,"pct_afec":0.0}],"imc_x_afec":[{"imc":"Normal","total":163,"con_afec":14,"pct":8.6},{"imc":"Sobrepeso","total":96,"con_afec":20,"pct":20.8},{"imc":"Obesidad","total":33,"con_afec":13,"pct":39.4},{"imc":"Infrapeso","total":7,"con_afec":0,"pct":0.0}],"edad_x_afec":[],"genero_x_afec":[{"genero":"Masculino","total":276,"con_afec":43,"pct":15.6},{"genero":"Femenino","total":24,"con_afec":5,"pct":20.8}],"familia_x_afec":[],"colaboradores":[{"nombre":"Daniel Alfonzo Ruiz Padilla","genero":"Masculino","cargo":"RR","familia":"RR","edad":26,"rango":"21 a 30 años","imc":"Normal","afectacion":"Hombros","operacion":"OL"},{"nombre":"José Ángel David Rueda","genero":"Masculino","cargo":"Auxiliar de reparto","familia":"Auxiliares","edad":61,"rango":"Mayor a 60","imc":"Normal","afectacion":"Rodilla","operacion":"UC"},{"nombre":"Dany Maza","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":44,"rango":"41 a 50 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"UC"},{"nombre":"Angel Antonia Iquaran Pineda","genero":"Masculino","cargo":"R R","familia":"Otros","edad":34,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Varias Articulaciones","operacion":"No aplica"},{"nombre":"Edinson Primera Parte","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":52,"rango":"51 a 60 años","imc":"Sobrepeso","afectacion":"Rodilla","operacion":"No aplica"},{"nombre":"Nelson Augusto Correa Crúz","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":58,"rango":"51 a 60 años","imc":"Normal","afectacion":"Hombros","operacion":"No aplica"},{"nombre":"Milciades Reyes","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":56,"rango":"51 a 60 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"UC"},{"nombre":"Carlos Arturo Gallo","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":53,"rango":"51 a 60 años","imc":"Normal","afectacion":"Rodilla","operacion":"UC"},{"nombre":"Anilio Pino","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":49,"rango":"41 a 50 años","imc":"Normal","afectacion":"Columna","operacion":"UC"},{"nombre":"Daniel Contreras","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":56,"rango":"51 a 60 años","imc":"Obesidad","afectacion":"Pie","operacion":"UC"},{"nombre":"Jonny De Jesús Torres Londoño","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":57,"rango":"51 a 60 años","imc":"Sobrepeso","afectacion":"Varias Articulaciones","operacion":"No aplica"},{"nombre":"Liliana Janeth Gómez Muñoz","genero":"Femenino","cargo":"Asesora Tat","familia":"Otros","edad":42,"rango":"41 a 50 años","imc":"Normal","afectacion":"Mano","operacion":"No aplica"},{"nombre":"Juan Pablo Correa","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":47,"rango":"41 a 50 años","imc":"Sobrepeso","afectacion":"Cadera","operacion":"UC"},{"nombre":"Jhon Jairo Mejia Londoño","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":63,"rango":"Mayor a 60","imc":"Obesidad","afectacion":"Varias Articulaciones","operacion":"UC"},{"nombre":"Jaime Antonio Pérez Areiza","genero":"Masculino","cargo":"RR","familia":"RR","edad":42,"rango":"41 a 50 años","imc":"Normal","afectacion":"Varias Articulaciones","operacion":"No aplica"},{"nombre":"Jorge Andres Restrepo Carvajal","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":43,"rango":"41 a 50 años","imc":"Normal","afectacion":"Columna","operacion":"No aplica"},{"nombre":"Jalver Giovanni Aricapa","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":42,"rango":"41 a 50 años","imc":"Obesidad","afectacion":"Hombros","operacion":"No aplica"},{"nombre":"Jesus Alberto Vanegas Garces","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":46,"rango":"41 a 50 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"UC"},{"nombre":"Benjamin Bertel Martinez","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":46,"rango":"41 a 50 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"No aplica"},{"nombre":"José Santander","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":45,"rango":"41 a 50 años","imc":"Obesidad","afectacion":"Rodilla","operacion":"UC"},{"nombre":"Luis Antonio Cardenas","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":55,"rango":"51 a 60 años","imc":"Sobrepeso","afectacion":"Rodilla","operacion":"UC"},{"nombre":"Manuel Alcibíades Álvarez Rodríguez","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":54,"rango":"51 a 60 años","imc":"Sobrepeso","afectacion":"Pie","operacion":"No aplica"},{"nombre":"Jorge Oviefo","genero":"Masculino","cargo":"RR","familia":"RR","edad":40,"rango":"31 a 40 años","imc":"Obesidad","afectacion":"Columna","operacion":"UC"},{"nombre":"Sergio Zuluaga","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":60,"rango":"Mayor a 60","imc":"Sobrepeso","afectacion":"Cadera","operacion":"UC"},{"nombre":"Jhon Jairo Zapata","genero":"Masculino","cargo":"Verificador","familia":"Otros","edad":60,"rango":"51 a 60 años","imc":"Obesidad","afectacion":"Varias Articulaciones","operacion":"UC"},{"nombre":"Diego Garcia","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":58,"rango":"51 a 60 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"UC"},{"nombre":"Luis Benjamin Mejia Cano","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":56,"rango":"51 a 60 años","imc":"Normal","afectacion":"Hombros","operacion":"UC"},{"nombre":"Victor Builes","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":52,"rango":"51 a 60 años","imc":"Obesidad","afectacion":"Rodilla","operacion":"UC"},{"nombre":"Horacio De Jesus Londoño","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":49,"rango":"41 a 50 años","imc":"Normal","afectacion":"Codos","operacion":"No aplica"},{"nombre":"Diego León Monterrosa","genero":"Masculino","cargo":"Responsable","familia":"Responsables","edad":45,"rango":"41 a 50 años","imc":"Obesidad","afectacion":"Cadera","operacion":"UC"},{"nombre":"Estivinson Valoyes","genero":"Masculino","cargo":"Auxiliar de reparto","familia":"Auxiliares","edad":24,"rango":"21 a 30 años","imc":"Normal","afectacion":"Hombros","operacion":"UC"},{"nombre":"Ronaldo Jose Munzon Guevara","genero":"Masculino","cargo":"RR","familia":"RR","edad":26,"rango":"21 a 30 años","imc":"Sobrepeso","afectacion":"Pie","operacion":"UC"},{"nombre":"Natalia Andrea Garcia Gomez","genero":"Femenino","cargo":"Auxiliar","familia":"Auxiliares","edad":38,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Columna","operacion":"UC"},{"nombre":"Camilo Andrés Estrada Alarcón","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":37,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Muñeca","operacion":"UC"},{"nombre":"Shirley Llorente Sanchez","genero":"Femenino","cargo":"Auxiliar","familia":"Auxiliares","edad":36,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Varias Articulaciones","operacion":"UC"},{"nombre":"Dina Leysi Sibaja Arias","genero":"Femenino","cargo":"Auxiliar","familia":"Auxiliares","edad":32,"rango":"31 a 40 años","imc":"Obesidad","afectacion":"Varias Articulaciones","operacion":"UC"},{"nombre":"Yoimer Alexander Páez Gómez","genero":"Masculino","cargo":"Gerente","familia":"Otros","edad":31,"rango":"31 a 40 años","imc":"Obesidad","afectacion":"Columna","operacion":"UC"},{"nombre":"Ivan Arvey Velasquez Mejia","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":31,"rango":"31 a 40 años","imc":"Obesidad","afectacion":"Varias Articulaciones","operacion":"UDC"},{"nombre":"Carlos Mario Aguirre Londoño","genero":"Masculino","cargo":"RR","familia":"RR","edad":36,"rango":"31 a 40 años","imc":"Obesidad","afectacion":"Varias Articulaciones","operacion":"UC"},{"nombre":"Jhon Jaider Cordero","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":38,"rango":"31 a 40 años","imc":"Normal","afectacion":"Columna","operacion":"UC"},{"nombre":"Luis David Robledo Córdoba","genero":"Masculino","cargo":"Auxiliar","familia":"Auxiliares","edad":20,"rango":"18 a 20 años","imc":"Normal","afectacion":"Columna","operacion":"UC"},{"nombre":"Jesus Arrieta","genero":"Masculino","cargo":"RR","familia":"RR","edad":38,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"UC"},{"nombre":"Andres Alfredo Arce Arriola","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":32,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"OL"},{"nombre":"Tomas Mendez","genero":"Masculino","cargo":"RR","familia":"RR","edad":32,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Hombros","operacion":"UC"},{"nombre":"Carlos Andrés Valencia Arboleda","genero":"Masculino","cargo":"Conductor","familia":"Conductores","edad":34,"rango":"31 a 40 años","imc":"Sobrepeso","afectacion":"Columna","operacion":"OL"},{"nombre":"Roberto Muñoz Arroyave","genero":"Masculino","cargo":"RR","familia":"RR","edad":34,"rango":"31 a 40 años","imc":"Obesidad","afectacion":"Pie","operacion":"UC"},{"nombre":"Luisa Fernanda Florez Gomez","genero":"Femenino","cargo":"Atencion Al Cliente","familia":"Otros","edad":25,"rango":"21 a 30 años","imc":"Sin dato","afectacion":"Cadera","operacion":"UC"},{"nombre":"Marlon González Fonseca","genero":"Masculino","cargo":"Auxiliar de reparto","familia":"Auxiliares","edad":43,"rango":"41 a 50 años","imc":"Normal","afectacion":"Rodilla","operacion":"No aplica"}],"colab_all":[{"nombre":"Jerfferson Guerrero","genero":"Masculino","cargo":"Auxiliar","edad":41,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Angel David Carpio Corros","genero":"Masculino","cargo":"Auxiliar de reparto","edad":36,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Ronald Alexander Paredes","genero":"Masculino","cargo":"Responsable reparto","edad":31,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Guztavo Montes","genero":"Masculino","cargo":"RR","edad":26,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Victor Escalante","genero":"Masculino","cargo":"Auxiliar de ruta","edad":35,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Daniel Alfonzo Ruiz Padilla","genero":"Masculino","cargo":"RR","edad":26,"imc":"Normal","afectacion":"Hombros","tiene_afec":true},{"nombre":"Dilsen De Jesús Orozco","genero":"Masculino","cargo":"Verificador Noche","edad":47,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Dannys Oswaldo Zapata Alzate","genero":"Masculino","cargo":"Movilizador","edad":46,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Ángel David Rueda","genero":"Masculino","cargo":"Auxiliar de reparto","edad":61,"imc":"Normal","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Diego Rodriguez","genero":"Masculino","cargo":"RR","edad":41,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Dany Maza","genero":"Masculino","cargo":"Conductor","edad":44,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Angel Antonia Iquaran Pineda","genero":"Masculino","cargo":"R R","edad":34,"imc":"Sobrepeso","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Hector Jose Gallardo Garrido","genero":"Masculino","cargo":"Auxiliar de reparto","edad":42,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Ronald Yusti","genero":"Masculino","cargo":"Auxiliar","edad":45,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Johnatan Enrique Arreaza","genero":"Masculino","cargo":"Bodega","edad":46,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Omar Dimas Perez","genero":"Masculino","cargo":"Auxiliar de reparto","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Carlos Antonio Medina","genero":"Masculino","cargo":"Responsable reparto","edad":47,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Eudys José Camacho Flores","genero":"Masculino","cargo":"Coordinador","edad":29,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Mahykel Cortez","genero":"Masculino","cargo":"Auxiliar","edad":22,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Carlos Eduardo Gonzalez Cordero","genero":"Masculino","cargo":"Auxiliar","edad":35,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Deivis Alfonzo Hernández Rivero","genero":"Masculino","cargo":"Auxiliar de reparto","edad":38,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Edinson Primera Parte","genero":"Masculino","cargo":"Auxiliar","edad":52,"imc":"Sobrepeso","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Erwid Jesús Medina","genero":"Masculino","cargo":"Responsable reparto","edad":49,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Gabriel Quiroz","genero":"Masculino","cargo":"Auxiliar","edad":25,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Ronald Casique","genero":"Masculino","cargo":"Auxiliar","edad":29,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Anderson Jesús Quintero Fuenmayor","genero":"Masculino","cargo":"Auxiliar","edad":36,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Freddys González","genero":"Masculino","cargo":"Auxiliar de reparto","edad":48,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jose Francisco Coronado","genero":"Masculino","cargo":"RR","edad":31,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Oscar González","genero":"Masculino","cargo":"Auxiliar de ruta","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jose Milreyes","genero":"Masculino","cargo":"RR","edad":55,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Nelson Augusto Correa Crúz","genero":"Masculino","cargo":"Conductor","edad":58,"imc":"Normal","afectacion":"Hombros","tiene_afec":true},{"nombre":"Milciades Reyes","genero":"Masculino","cargo":"Conductor","edad":56,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Óscar Andrés Grajales","genero":"Masculino","cargo":"Conductor reparto","edad":44,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Paulo Arturo Oquendo","genero":"Masculino","cargo":"Auxiliar SST/NPS","edad":41,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristian García Gallego","genero":"Masculino","cargo":"Auxiliar SST/NPS","edad":41,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yefferson Cordoba Asprilla","genero":"Masculino","cargo":"Conductor","edad":43,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Elkin Guerra","genero":"Masculino","cargo":"Auxiliar","edad":46,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Giovanny Andres Estrada Betancur","genero":"Masculino","cargo":"Auxiliar","edad":44,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Ferney Monsave","genero":"Masculino","cargo":"Bodega","edad":45,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Diego Alfonso Tobon","genero":"Masculino","cargo":"Auxiliar de reparto","edad":43,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Rafael Ricardo Guzman Albis","genero":"Masculino","cargo":"RR","edad":40,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Gerson Morales","genero":"Masculino","cargo":"Conductor RR","edad":47,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Carlos Arturo Gallo","genero":"Masculino","cargo":"Auxiliar","edad":53,"imc":"Normal","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Dario Miguel Ubarnes","genero":"Masculino","cargo":"Bodega noche","edad":45,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan David Arteaga Orozco","genero":"Masculino","cargo":"Auxiliar","edad":40,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Martin Enrique Guerrero","genero":"Masculino","cargo":"Conductor reparto","edad":45,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Anilio Pino","genero":"Masculino","cargo":"Auxiliar","edad":49,"imc":"Normal","afectacion":"Columna","tiene_afec":true},{"nombre":"Daniel Contreras","genero":"Masculino","cargo":"Conductor","edad":56,"imc":"Obesidad","afectacion":"Pie","tiene_afec":true},{"nombre":"Alexander Barragán","genero":"Masculino","cargo":"Conductor","edad":43,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Federman Alberto Flores","genero":"Masculino","cargo":"Auxiliar de reparto","edad":47,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jorge Garcia","genero":"Masculino","cargo":"Conductor","edad":46,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Nicolás Antonio Oquendo","genero":"Masculino","cargo":"Conductor RR","edad":45,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alvaro Colorado","genero":"Masculino","cargo":"Auxiliar","edad":61,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jonny De Jesús Torres Londoño","genero":"Masculino","cargo":"Auxiliar","edad":57,"imc":"Sobrepeso","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Antonio Mendez","genero":"Masculino","cargo":"RR","edad":42,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Luis Naranjo","genero":"Masculino","cargo":"Conductor","edad":72,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Liliana Janeth Gómez Muñoz","genero":"Femenino","cargo":"Asesora Tat","edad":42,"imc":"Normal","afectacion":"Mano","tiene_afec":true},{"nombre":"Maria Rubiela Taborda Lopez","genero":"Femenino","cargo":"Conductor","edad":44,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Pablo Correa","genero":"Masculino","cargo":"Conductor","edad":47,"imc":"Sobrepeso","afectacion":"Cadera","tiene_afec":true},{"nombre":"Luis Alexander Madrid Madrid","genero":"Masculino","cargo":"Auxiliar","edad":46,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jorge.Elieser.Maz0.Taborda","genero":"Masculino","cargo":"Conductor","edad":64,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Leonardo Villa","genero":"Masculino","cargo":"Conductor","edad":63,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Jairo Mejia Londoño","genero":"Masculino","cargo":"Conductor","edad":63,"imc":"Obesidad","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Jaime Antonio Pérez Areiza","genero":"Masculino","cargo":"RR","edad":42,"imc":"Normal","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Abelardo Ruiz Osorio","genero":"Masculino","cargo":"Conductor","edad":64,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jaime Sepulveda","genero":"Masculino","cargo":"Auxiliar","edad":56,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Edgar Palacios Centena","genero":"Masculino","cargo":"Auxiliar de reparto","edad":43,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jorge Andres Restrepo Carvajal","genero":"Masculino","cargo":"Conductor","edad":43,"imc":"Normal","afectacion":"Columna","tiene_afec":true},{"nombre":"Jorge Andres Jaramillo Palacio","genero":"Masculino","cargo":"Coordinador","edad":43,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jairo Andres Flórez Martínez","genero":"Masculino","cargo":"Conductor","edad":43,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Javier Camilo Mejia Uran","genero":"Masculino","cargo":"Auxiliar de reparto","edad":40,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Julian Dario Rendon Sanchez","genero":"Masculino","cargo":"Conductor","edad":29,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jorge Alonso Sánchez","genero":"Masculino","cargo":"Conductor","edad":43,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jalver Giovanni Aricapa","genero":"Masculino","cargo":"Conductor","edad":42,"imc":"Obesidad","afectacion":"Hombros","tiene_afec":true},{"nombre":"Gerardo Albeiro Hurtado","genero":"Masculino","cargo":"Conductor","edad":44,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Oscar Romero","genero":"Masculino","cargo":"Conductor","edad":62,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Arley Ospina Gomez","genero":"Masculino","cargo":"Auxiliar","edad":59,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Roberto Mauricio Torres","genero":"Masculino","cargo":"Conductor reparto","edad":58,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jorge Alberto Correa Ramirez","genero":"Masculino","cargo":"Conductor","edad":57,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Wilmar Alexander Ramirez","genero":"Masculino","cargo":"Auxiliar de reparto","edad":53,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jesus Alberto Vanegas Garces","genero":"Masculino","cargo":"Conductor","edad":46,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Jorge Iván Rendon","genero":"Masculino","cargo":"Conductor noche","edad":55,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Felipe Casarrubia","genero":"Masculino","cargo":"Conductor reparto","edad":47,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Samuel Paez Jimenez","genero":"Masculino","cargo":"Auxiliar","edad":63,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alexi Agenor Mosquera Barrios","genero":"Masculino","cargo":"Conductor","edad":58,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jairo Alberto Arcila Lopez","genero":"Masculino","cargo":"Auxiliar","edad":45,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Benjamin Bertel Martinez","genero":"Masculino","cargo":"Conductor","edad":46,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Jaisson Jiménez Caraballo","genero":"Masculino","cargo":"Auxiliar de reparto","edad":51,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Rodrigo Morales Alzate","genero":"Masculino","cargo":"Auxiliar","edad":52,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Jairder Cuello","genero":"Masculino","cargo":"Auxiliar","edad":41,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Gabriel Granados Urrutia","genero":"Masculino","cargo":"Conductor RR","edad":50,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"William Pacheco","genero":"Masculino","cargo":"RR","edad":56,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Éxito Javier Murillo","genero":"Masculino","cargo":"Auxiliar de reparto","edad":49,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Santander","genero":"Masculino","cargo":"Conductor","edad":45,"imc":"Obesidad","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Carlos Arturo León Cadena","genero":"Masculino","cargo":"Conductor","edad":60,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Antonio Cardenas","genero":"Masculino","cargo":"Auxiliar","edad":55,"imc":"Sobrepeso","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Juan Gabriel Garcia","genero":"Masculino","cargo":"Auxiliar de reparto","edad":44,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Fernando Castro","genero":"Masculino","cargo":"Auxiliar de reparto","edad":41,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Manuel Alcibíades Álvarez Rodríguez","genero":"Masculino","cargo":"Auxiliar","edad":54,"imc":"Sobrepeso","afectacion":"Pie","tiene_afec":true},{"nombre":"Jorge Oviefo","genero":"Masculino","cargo":"RR","edad":40,"imc":"Obesidad","afectacion":"Columna","tiene_afec":true},{"nombre":"Cornelio Velasquez","genero":"Masculino","cargo":"Conductor","edad":68,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Fredy Duván Gonzalez","genero":"Masculino","cargo":"Conductor noche","edad":58,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Oscar Hernando Benítez Meza","genero":"Masculino","cargo":"Conductor","edad":50,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Raul De Jesus Molina Hernandez","genero":"Masculino","cargo":"Conductor","edad":61,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Sergio Zuluaga","genero":"Masculino","cargo":"Conductor","edad":60,"imc":"Sobrepeso","afectacion":"Cadera","tiene_afec":true},{"nombre":"Jhon Jairo Zapata","genero":"Masculino","cargo":"Verificador","edad":60,"imc":"Obesidad","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Herman Gustavo Zapata Graciano","genero":"Masculino","cargo":"Cunductor Mulero","edad":57,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Oscar Fred Yuran Perez","genero":"Masculino","cargo":"Conductor","edad":57,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Diego Garcia","genero":"Masculino","cargo":"Auxiliar","edad":58,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Rogelio Arango","genero":"Masculino","cargo":"RR","edad":57,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jose Salinas","genero":"Masculino","cargo":"Auxiliar","edad":58,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Hector Valencia","genero":"Masculino","cargo":"Auxiliar","edad":53,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Omar De Jesús Valencia Gil","genero":"Masculino","cargo":"Auxiliar de reparto","edad":53,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Benjamin Mejia Cano","genero":"Masculino","cargo":"Auxiliar","edad":56,"imc":"Normal","afectacion":"Hombros","tiene_afec":true},{"nombre":"Victor Builes","genero":"Masculino","cargo":"Conductor","edad":52,"imc":"Obesidad","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Óscar Mario Chavarria","genero":"Masculino","cargo":"Auxiliar de reparto","edad":58,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Fernando Restrepo Hincapié","genero":"Masculino","cargo":"Rr Auxiliar","edad":49,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhonn Freddy Gomez Cuartas","genero":"Masculino","cargo":"Responsable reparto","edad":49,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Guillermo Marin","genero":"Masculino","cargo":"Conductor","edad":47,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Ballesteros","genero":"Masculino","cargo":"Auxiliar","edad":47,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Bayron Giraldo Sanchez","genero":"Masculino","cargo":"Conductor","edad":47,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Edwin Cataño","genero":"Masculino","cargo":"Conductor","edad":47,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Horacio De Jesus Londoño","genero":"Masculino","cargo":"Conductor","edad":49,"imc":"Normal","afectacion":"Codos","tiene_afec":true},{"nombre":"Luis German Sanchez","genero":"Masculino","cargo":"Auxiliar","edad":53,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Leon Jairo Ceballos Correa","genero":"Masculino","cargo":"Conductor reparto","edad":50,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Diego León Monterrosa","genero":"Masculino","cargo":"Responsable","edad":45,"imc":"Obesidad","afectacion":"Cadera","tiene_afec":true},{"nombre":"Jefferson Uapi Cordoba","genero":"Masculino","cargo":"Conductor reparto","edad":37,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Henry Rafael Fernández Ramos","genero":"Masculino","cargo":"Conductor","edad":21,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Santiago Andrés Suárez Pino","genero":"Masculino","cargo":"Auxiliar de reparto","edad":25,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Hilberson Montoya Cano","genero":"Masculino","cargo":"Auxiliar de ruta","edad":24,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Sebastian Cano","genero":"Masculino","cargo":"Auxiliar","edad":26,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Valentina Quintero Torres","genero":"Femenino","cargo":"Auxiliar","edad":25,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Abrahan Elias Segura Londoño","genero":"Masculino","cargo":"Auxiliar","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Harol Valencia","genero":"Masculino","cargo":"Vereficador","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Kevin Uran Ibarra","genero":"Masculino","cargo":"Auxiliar de reparto","edad":23,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Estivinson Valoyes","genero":"Masculino","cargo":"Auxiliar de reparto","edad":24,"imc":"Normal","afectacion":"Hombros","tiene_afec":true},{"nombre":"Juan Sebastian Rios","genero":"Masculino","cargo":"Conductor reparto","edad":31,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Martín Esteban Bertel","genero":"Masculino","cargo":"Auxiliar de reparto","edad":22,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cantillo Yancen Israel David","genero":"Masculino","cargo":"Verificador","edad":36,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Carlos Correa Condé","genero":"Masculino","cargo":"Auxiliar de ruta","edad":35,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alexander Francisco Jiménez Sibaja","genero":"Masculino","cargo":"Responsable reparto","edad":30,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Francisco De La Oz Aparicio","genero":"Masculino","cargo":"RR","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Manuel Leal","genero":"Masculino","cargo":"Responsable reparto","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Andrés Felipe Aragon","genero":"Masculino","cargo":"Resp De Reparto","edad":23,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Andres Felipe Gomez Parra","genero":"Masculino","cargo":"Conductor","edad":24,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Silvia Juliana Ramos Contreras","genero":"Femenino","cargo":"Auxiliar SST/NPS","edad":24,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luisa Maria Rua Lozano","genero":"Femenino","cargo":"Auxiliar","edad":23,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jordan José Melendez","genero":"Masculino","cargo":"Auxiliar de reparto","edad":27,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Ronaldo Jose Munzon Guevara","genero":"Masculino","cargo":"RR","edad":26,"imc":"Sobrepeso","afectacion":"Pie","tiene_afec":true},{"nombre":"Elto Acosta","genero":"Masculino","cargo":"Auxiliar","edad":22,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Felipe Silgado","genero":"Masculino","cargo":"Auxiliar de reparto","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Javier Salazar","genero":"Masculino","cargo":"Auxiliar de reparto","edad":26,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yohan Alexander Peña","genero":"Masculino","cargo":"Bodega noche","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Eduard Samir Moya Mena","genero":"Masculino","cargo":"Conductor RR","edad":36,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jadinson Simanca","genero":"Masculino","cargo":"Conductor","edad":34,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Keider Luis Plaza Padilla","genero":"Masculino","cargo":"Auxiliar","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Miguel Angel Gallego Cardozo","genero":"Masculino","cargo":"Conductor","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yoimer Ruiz Potes","genero":"Masculino","cargo":"Auxiliar de reparto","edad":25,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Daniel Jimenez Bonilla","genero":"Masculino","cargo":"Coordinador","edad":23,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jesus Eduardo Mena Moreno","genero":"Masculino","cargo":"RR","edad":25,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhonbairo Herrera Palomino","genero":"Masculino","cargo":"Auxiliar de reparto","edad":26,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alexandra Bonilla","genero":"Femenino","cargo":"Auxiliar","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jonathan Farley Jaramillo Ramirez","genero":"Masculino","cargo":"Conductor","edad":38,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Natalia Andrea Garcia Gomez","genero":"Femenino","cargo":"Auxiliar","edad":38,"imc":"Sobrepeso","afectacion":"Columna","tiene_afec":true},{"nombre":"Camilo Andrés Estrada Alarcón","genero":"Masculino","cargo":"Auxiliar","edad":37,"imc":"Sobrepeso","afectacion":"Muñeca","tiene_afec":true},{"nombre":"Juan Camilo Morales","genero":"Masculino","cargo":"Responsable reparto","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristina Correa Higuita","genero":"Femenino","cargo":"Lider De Sst","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Daniel Felipe Galvis","genero":"Masculino","cargo":"Conductor noche","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Kevin Echavarria Garcia","genero":"Masculino","cargo":"Conductor reparto","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Paulina Agudelo Gaspar","genero":"Femenino","cargo":"Auxiliar","edad":22,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Gustavo Rios","genero":"Masculino","cargo":"RR","edad":37,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Estefania Lopez","genero":"Femenino","cargo":"Auxiliar","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Diego Fernando Vega","genero":"Masculino","cargo":"Bodega noche","edad":20,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Diego Fernando Vega Medina","genero":"Masculino","cargo":"Auxiliar","edad":20,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Santiago Cano Bedolla","genero":"Masculino","cargo":"Conductor noche","edad":21,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Santiago Cano Bedoya","genero":"Masculino","cargo":"Conductor","edad":20,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Shirley Llorente Sanchez","genero":"Femenino","cargo":"Auxiliar","edad":36,"imc":"Sobrepeso","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Juan Gabriel Bustamante Gómez","genero":"Masculino","cargo":"Torre De Control","edad":18,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Dina Leysi Sibaja Arias","genero":"Femenino","cargo":"Auxiliar","edad":32,"imc":"Obesidad","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Olga Lucia Sajona","genero":"Femenino","cargo":"Auxiliar","edad":31,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yoimer Alexander Páez Gómez","genero":"Masculino","cargo":"Gerente","edad":31,"imc":"Obesidad","afectacion":"Columna","tiene_afec":true},{"nombre":"Andrés Felipe Casarrubia Goez","genero":"Masculino","cargo":"Auxiliar","edad":26,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Nelson Daniel Barrera","genero":"Masculino","cargo":"Auxiliar de reparto","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jose Ronaldo Bermudez Velasquez","genero":"Masculino","cargo":"Conductor","edad":20,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Pedro Ospina Velez","genero":"Masculino","cargo":"Conductor reparto","edad":20,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Lisandro Alvarez Restrepo","genero":"Masculino","cargo":"Auxiliar de reparto","edad":21,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Arismendy","genero":"Masculino","cargo":"Conductor","edad":38,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Danna Melisa Arbeláez Quintana","genero":"Femenino","cargo":"Tat","edad":32,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yasury Vergara Muñoz","genero":"Femenino","cargo":"Auxiliar","edad":23,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"John Sneijder Restrepo","genero":"Masculino","cargo":"Bodega noche","edad":20,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Julian David Rios Gallego","genero":"Masculino","cargo":"Auxiliar de reparto","edad":39,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Fernando Rincon","genero":"Masculino","cargo":"Auxiliar SST/NPS","edad":40,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Pablo Urrego Bustamante","genero":"Masculino","cargo":"Torre De Control","edad":38,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Ronald Felipe Ospina Murillo","genero":"Masculino","cargo":"Conductor","edad":38,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Leide Cristina Molina Calle","genero":"Femenino","cargo":"Asesora Tat","edad":28,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristian Camilo Duque Estrada","genero":"Masculino","cargo":"Conductor","edad":35,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Sebastian Patiño Maquiud","genero":"Masculino","cargo":"Coordinador","edad":31,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Brayan Alexis Espinosa","genero":"Masculino","cargo":"Conductor reparto","edad":32,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Ivan Arvey Velasquez Mejia","genero":"Masculino","cargo":"Conductor","edad":31,"imc":"Obesidad","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Edy Santiago Borja","genero":"Masculino","cargo":"Jefe De Operaciones","edad":30,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Daniel Gómez","genero":"Masculino","cargo":"Conductor","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Andrés Caro","genero":"Masculino","cargo":"Jefe De Liquidacion","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Mateo Ruiz","genero":"Masculino","cargo":"Conductor","edad":34,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Oscar David Oyola Garcez","genero":"Masculino","cargo":"Condcutor","edad":38,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Carlos Mario Aguirre Londoño","genero":"Masculino","cargo":"RR","edad":36,"imc":"Obesidad","afectacion":"Varias Articulaciones","tiene_afec":true},{"nombre":"Rafael Alexis Zapata Cano","genero":"Masculino","cargo":"Coordinador","edad":33,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Iván Vasquez","genero":"Masculino","cargo":"Conductor","edad":22,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristian Camilo Velez Rivera","genero":"Masculino","cargo":"Auxiliar","edad":39,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Fredy Llanos","genero":"Masculino","cargo":"RR","edad":37,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Daniel Alexander Jaramillo Higuita","genero":"Masculino","cargo":"Conductor","edad":27,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Deimer Parra","genero":"Masculino","cargo":"Estudiante","edad":18,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jonatan David Paez","genero":"Masculino","cargo":"Conductor reparto","edad":27,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yorlin De Jesus Perea Londoño","genero":"Masculino","cargo":"Responsable reparto","edad":37,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Felipe Velez Brun","genero":"Masculino","cargo":"Conductor","edad":33,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Daniel Vasco Calle","genero":"Masculino","cargo":"Auxiliar","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhoan Sebastián Román Contreras","genero":"Masculino","cargo":"Auxiliar de reparto","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Laura Carolina Restrepo Palacio","genero":"Femenino","cargo":"Auxiliar","edad":28,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Willy Alexis Serna","genero":"Masculino","cargo":"Caribe","edad":27,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Alejandro Monroy Torres","genero":"Masculino","cargo":"Conductor reparto","edad":19,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jailer Ocarman Navarro","genero":"Masculino","cargo":"Responsable reparto","edad":34,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jesus Carranza","genero":"Masculino","cargo":"Conductor","edad":35,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Eduin Antonio González Galeano","genero":"Masculino","cargo":"Auxiliar de reparto","edad":32,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Esteban Madera","genero":"Masculino","cargo":"Responsable reparto","edad":26,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Moisés David Quiroz López","genero":"Masculino","cargo":"Auxiliar de ruta","edad":27,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Daniel Felipe Gallego","genero":"Masculino","cargo":"Auxiliar de reparto","edad":37,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Wilmer Stiven Palacios Pamplona","genero":"Masculino","cargo":"Auxiliar de reparto","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Andres Felipe Zapata","genero":"Masculino","cargo":"RR","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Ignacio Serna González","genero":"Masculino","cargo":"Conductor","edad":27,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Andres Emilio Guerra","genero":"Masculino","cargo":"RR","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan David Artuz","genero":"Masculino","cargo":"Conductor reparto","edad":22,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Estrella Gamarra Lopez","genero":"Femenino","cargo":"Auxiliar","edad":20,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Angel María Amador","genero":"Masculino","cargo":"Conductor reparto","edad":42,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Walter Doria Contreras","genero":"Masculino","cargo":"Auxiliar de reparto","edad":37,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Marlon Antonio Salazar","genero":"Masculino","cargo":"Auxiliar de reparto","edad":32,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Rodrigo Marchena","genero":"Masculino","cargo":"RR","edad":28,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Leonardo Antonio Rodriguez","genero":"Masculino","cargo":"Bodega","edad":37,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"David Alfonso Gonzalez","genero":"Masculino","cargo":"Conductor reparto","edad":37,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan David Manrique","genero":"Masculino","cargo":"Responsable reparto","edad":21,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Pedro Felipe Mosquera Mosquera","genero":"Masculino","cargo":"RR","edad":37,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Carlos Mosquera","genero":"Masculino","cargo":"Auxiliar de reparto","edad":44,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Jaider Cordero","genero":"Masculino","cargo":"Conductor","edad":38,"imc":"Normal","afectacion":"Columna","tiene_afec":true},{"nombre":"Luis Horacio Arias Zapata","genero":"Masculino","cargo":"Conductor","edad":39,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Etanislao Rodriguez","genero":"Masculino","cargo":"Auxiliar","edad":38,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Kleyder Emir Valencia Cordero","genero":"Masculino","cargo":"Auxiliar","edad":21,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis David Robledo Córdoba","genero":"Masculino","cargo":"Auxiliar","edad":20,"imc":"Normal","afectacion":"Columna","tiene_afec":true},{"nombre":"Brayan Alexis Guerra","genero":"Masculino","cargo":"Conductor noche","edad":34,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yuber Pino","genero":"Masculino","cargo":"Conductor","edad":33,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jesus Arrieta","genero":"Masculino","cargo":"RR","edad":38,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Omar Amaya Correa","genero":"Masculino","cargo":"Conductor RR","edad":39,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Omar Jesús Correa Maya","genero":"Masculino","cargo":"Conductor RR","edad":39,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alejandra Rivera Pineda","genero":"Femenino","cargo":"Coordinador","edad":27,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Edy Alejandra Rivera","genero":"Femenino","cargo":"Lider Sst","edad":28,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Andrés Gómez Acosta","genero":"Masculino","cargo":"Conductor","edad":38,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jorge David Torras","genero":"Masculino","cargo":"Lider Flota","edad":28,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Garcia Santos Robinson Yefry","genero":"Masculino","cargo":"Jefe De Operaciones","edad":27,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Evin Yesidt Torres Primera","genero":"Masculino","cargo":"Auxiliar de reparto","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alber Mauricio Marquez","genero":"Masculino","cargo":"Analista","edad":28,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Diego Arrieta","genero":"Masculino","cargo":"RR","edad":39,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Isael Andrés Lora Díaz","genero":"Masculino","cargo":"Auxiliar","edad":18,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Andres Alfredo Arce Arriola","genero":"Masculino","cargo":"Conductor","edad":32,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Yonairo Menco Sanchez","genero":"Masculino","cargo":"RR","edad":34,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Marlon Pérez Munzon","genero":"Masculino","cargo":"Responsable reparto","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Walter Alex Perez","genero":"Masculino","cargo":"Auxiliar","edad":21,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Miguel Angel Julio Cuadrado","genero":"Masculino","cargo":"Auxiliar de reparto","edad":33,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jeison José Silgado","genero":"Masculino","cargo":"Auxiliar","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristian David Martinez","genero":"Masculino","cargo":"Auxiliar de reparto","edad":28,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Carlos Alfredo Alvarado","genero":"Masculino","cargo":"Conductor reparto","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"José Barrera","genero":"Masculino","cargo":"Conductor","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Alex Viuchi","genero":"Masculino","cargo":"RR","edad":33,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Lhayonel Jese Pacheco Ortiz","genero":"Masculino","cargo":"Conductor RR","edad":29,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Tomas Mendez","genero":"Masculino","cargo":"RR","edad":32,"imc":"Sobrepeso","afectacion":"Hombros","tiene_afec":true},{"nombre":"Carlos Andrés Valencia Arboleda","genero":"Masculino","cargo":"Conductor","edad":34,"imc":"Sobrepeso","afectacion":"Columna","tiene_afec":true},{"nombre":"Katerine Zuluaga Trujillo","genero":"Femenino","cargo":"Coordinador","edad":38,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Alejandra Giraldo Mejía","genero":"Femenino","cargo":"Torre De Control","edad":39,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Gerson Andrés Reina Mejia","genero":"Masculino","cargo":"Auxiliar","edad":39,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jairo Andrés Trujillo","genero":"Masculino","cargo":"Conductor reparto","edad":38,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Deivy Alzate","genero":"Masculino","cargo":"Auxiliar","edad":29,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Roberto Muñoz Arroyave","genero":"Masculino","cargo":"RR","edad":34,"imc":"Obesidad","afectacion":"Pie","tiene_afec":true},{"nombre":"Camilo Lozano","genero":"Masculino","cargo":"Conductoe","edad":21,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Willian Rincón Garcia","genero":"Masculino","cargo":"Auxiliar SST/NPS","edad":32,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Esteban Jiménez Londoño","genero":"Masculino","cargo":"Conductor","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Robinson Villa","genero":"Masculino","cargo":"Auxiliar de ruta","edad":29,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Henry Botero Moreno","genero":"Masculino","cargo":"Auxiliar de reparto","edad":27,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Fernando Giraldo López","genero":"Masculino","cargo":"Auxiliar de reparto","edad":26,"imc":"Obesidad","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Mariana Builes Gutierrez","genero":"Femenino","cargo":"Auxiliar","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Yeison Gomez","genero":"Masculino","cargo":"RR","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristian Miguel Polo","genero":"Masculino","cargo":"Auxiliar de reparto","edad":26,"imc":"Infrapeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luis Alfonso Pérez Conde","genero":"Masculino","cargo":"Responsable reparto","edad":30,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Haninson Rico Agudelo","genero":"Masculino","cargo":"Conductor","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Haninson Rico Agudelo","genero":"Masculino","cargo":"Conductor","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Luisa Fernanda Florez Gomez","genero":"Femenino","cargo":"Atencion Al Cliente","edad":25,"imc":"Sin dato","afectacion":"Cadera","tiene_afec":true},{"nombre":"Walter Samuel Arango","genero":"Masculino","cargo":"Responsable reparto","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan José Banqueta Arias","genero":"Masculino","cargo":"Responsable reparto","edad":25,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Juan Camilo Gonzalez","genero":"Masculino","cargo":"Bodega","edad":24,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Eidenver Manuel Nisperuza Montalvo","genero":"Masculino","cargo":"Auxiliar","edad":28,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Cristian Camilo Hernandez Muñoz","genero":"Masculino","cargo":"Coordinador","edad":33,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Marlon González Fonseca","genero":"Masculino","cargo":"Auxiliar de reparto","edad":43,"imc":"Normal","afectacion":"Rodilla","tiene_afec":true},{"nombre":"Carlos Manuel Acosta","genero":"Masculino","cargo":"Auxiliar de reparto","edad":25,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Guillermo Vanegas Cardona","genero":"Masculino","cargo":"Chek In","edad":27,"imc":"Normal","afectacion":"Ninguna","tiene_afec":false},{"nombre":"Jhon Jairo Palacio Arias","genero":"Masculino","cargo":"Conductor","edad":47,"imc":"Sobrepeso","afectacion":"Ninguna","tiene_afec":false}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('dataPayload').textContent);
+const C = {
+  dark:'#0a0a0a', dark2:'#171717', dark3:'#262626',
+  orange:'#f97316', orangeDk:'#ea580c', orangeLt:'#fed7aa',
+  amber:'#fbbf24', amberDk:'#d97706', yellow:'#facc15',
+  green:'#16a34a', greenDk:'#15803d',
+  red:'#dc2626', redDk:'#991b1b',
+  slate:'#94a3b8', slate2:'#64748b', slate3:'#404040',
+  ink:'#0a0a0a', muted:'#737373'
+};
+Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+Chart.defaults.color = C.ink;
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.boxWidth = 8;
+Chart.defaults.plugins.legend.labels.padding = 14;
+Chart.defaults.plugins.legend.labels.font = { size: 12, weight: '600' };
+
+// Meta
+document.getElementById('meta-total').textContent = DATA.meta.total + ' personas tamizadas';
+document.getElementById('gen-date').textContent = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+
+// Badge
+const badge = document.getElementById('kpi-badge');
+const pctSinAfec = DATA.kpi.pct_sin_afectacion;
+badge.textContent = pctSinAfec.toFixed(0) + '% Sin Afectación';
+if (pctSinAfec < 70) badge.classList.replace('good','bad');
+else if (pctSinAfec < 85) badge.classList.replace('good','warn');
+
+// KPIs
+const kpiRow = document.getElementById('kpi-row');
+const kpis = [
+  { val: DATA.kpi.total, label:'Total Tamizados', sub: 'I Semestre · CD Itagüí', cls:'', tab:'detalle' },
+  { val: DATA.kpi.con_afectacion, label:'Con Afectación', sub: DATA.kpi.pct_con_afectacion+'% del total', cls:'red', tab:'afectaciones' },
+  { val: DATA.kpi.pct_sin_afectacion.toFixed(0)+'%', label:'Salud Osteomuscular', sub:'Sin dolor reportado', cls:'green', tab:'afectaciones' },
+  { val: DATA.kpi.sobrepeso_obesidad, label:'Sobrepeso / Obesidad', sub: DATA.kpi.pct_so+'% del total', cls:'amber', tab:'imc' },
+  { val: DATA.kpi.edad_prom+' a', label:'Edad Promedio', sub:'Rango 18 - 72 años', cls:'dark', tab:'demografia' },
+];
+kpiRow.innerHTML = kpis.map(k => `
+  <button class="kpi ${k.cls}" data-target="${k.tab}" type="button" aria-label="Ir a ${k.label}">
+    <div class="kpi-val tabular">${k.val}</div>
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </button>
+`).join('');
+
+kpiRow.addEventListener('click', e => {
+  const card = e.target.closest('.kpi');
+  if (!card) return;
+  const target = card.dataset.target;
+  if (!target) return;
+  const tabBtn = document.querySelector(`.tab[data-tab="${target}"]`);
+  if (tabBtn) {
+    tabBtn.click();
+    setTimeout(()=>{
+      const active = document.querySelector(`.tab-content[data-tab="${target}"]`);
+      if (active) active.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 50);
+  }
+});
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const t = btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b===btn));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.toggle('active', c.dataset.tab===t));
+  });
+});
+
+// ============ Chart Afectaciones (horizontal bar) ============
+const afec = DATA.afectaciones;
+new Chart(document.getElementById('chartAfec'),{
+  type:'bar',
+  data:{
+    labels: afec.map(a=>a.parte),
+    datasets:[{
+      label:'Personas',
+      data: afec.map(a=>a.count),
+      backgroundColor: afec.map((a,i)=> i===0 ? C.red : i<3 ? C.orange : i<5 ? C.amber : C.dark),
+      borderRadius:6, maxBarThickness: 28,
+    }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{ callbacks:{ label:(it)=>{ const a = afec[it.dataIndex]; return ` ${a.count} personas (${a.pct}% del total)`; }}}
+    },
+    scales:{
+      x:{ beginAtZero:true, grid:{color:'#e7e5e4'}, ticks:{stepSize:1, font:{size:11}} },
+      y:{ grid:{display:false}, ticks:{font:{size:12, weight:'600'}} }
+    }
+  }
+});
+
+// ============ Donut Salud (Sin/Con afectación) ============
+new Chart(document.getElementById('chartSaludDonut'),{
+  type:'doughnut',
+  data:{
+    labels:['Sin afectación','Con afectación'],
+    datasets:[{
+      data:[DATA.meta.total-DATA.kpi.con_afectacion, DATA.kpi.con_afectacion],
+      backgroundColor:[C.green, C.red],
+      borderWidth:0, hoverOffset:6,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'68%',
+    plugins:{
+      legend:{position:'bottom'},
+      tooltip:{ callbacks:{ label:(it)=>{
+        const tot = it.dataset.data.reduce((a,b)=>a+b,0);
+        return ` ${it.label}: ${it.parsed} (${(100*it.parsed/tot).toFixed(1)}%)`;
+      }}}
+    }
+  }
+});
+
+// ============ Donut IMC ============
+const imc = DATA.imc.filter(i=>i.tipo!=='Sin dato');
+const imcColorMap = {'Normal':C.green,'Sobrepeso':C.amber,'Obesidad':C.red,'Infrapeso':C.slate};
+new Chart(document.getElementById('chartIMCDonut'),{
+  type:'doughnut',
+  data:{
+    labels: imc.map(i=>i.tipo),
+    datasets:[{
+      data: imc.map(i=>i.count),
+      backgroundColor: imc.map(i=> imcColorMap[i.tipo] || C.slate),
+      borderWidth:0, hoverOffset:6,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'58%',
+    plugins:{
+      legend:{position:'bottom', labels:{font:{size:11}}},
+      tooltip:{ callbacks:{ label:(it)=>{
+        const t = imc[it.dataIndex];
+        return ` ${t.tipo}: ${t.count} (${t.pct}%)`;
+      }}}
+    }
+  }
+});
+
+// ============ IMC x Afectación (stacked bar) ============
+const ixa = DATA.imc_x_afec;
+new Chart(document.getElementById('chartIMCxAfec'),{
+  type:'bar',
+  data:{
+    labels: ixa.map(r=>`${r.imc} (n=${r.total})`),
+    datasets:[
+      { label:'Con afectación', data: ixa.map(r=>r.con_afec), backgroundColor: C.red, borderRadius:5, stack:'a' },
+      { label:'Sin afectación', data: ixa.map(r=>r.total - r.con_afec), backgroundColor: C.green, borderRadius:5, stack:'a' },
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'top', align:'end'},
+      tooltip:{ callbacks:{ afterTitle:(items)=>` ${ixa[items[0].dataIndex].pct}% con afectación` }}
+    },
+    scales:{
+      x:{ stacked:true, grid:{display:false} },
+      y:{ stacked:true, beginAtZero:true, grid:{color:'#e7e5e4'} }
+    }
+  }
+});
+
+// ============ Tabla afectaciones ============
+const maxAfec = Math.max(...afec.map(a=>a.count));
+document.querySelector('#tblAfec tbody').innerHTML = afec.map((a,i)=>{
+  const sev = a.count/maxAfec;
+  const cls = sev > 0.7 ? 'bad' : sev > 0.4 ? '' : 'good';
+  return `<tr>
+    <td><span class="tag tag-slate">${i+1}</span></td>
+    <td><strong>${a.parte}</strong></td>
+    <td class="num"><span class="tag ${i===0?'tag-red':i<3?'tag-orange':'tag-amber'}">${a.count}</span></td>
+    <td class="num">${a.pct}%</td>
+    <td><div class="bar-cell"><div class="barbg"><div class="barfill ${cls}" style="width:${(sev*100).toFixed(0)}%"></div></div><div class="pcttxt">${(sev*100).toFixed(0)}%</div></div></td>
+  </tr>`;
+}).join('');
+
+// ============ Chart afectación por edad ============
+const re_ = DATA.rango_edad;
+new Chart(document.getElementById('chartAfecEdad'),{
+  type:'bar',
+  data:{
+    labels: re_.map(r=>r.rango),
+    datasets:[{
+      label:'% con afectación',
+      data: re_.map(r=>r.pct_afec),
+      backgroundColor: re_.map(r=> r.pct_afec > 25 ? C.red : r.pct_afec > 15 ? C.amber : C.green),
+      borderRadius:6, maxBarThickness:40,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{ callbacks:{ label:(it)=>{ const r = re_[it.dataIndex]; return [` ${r.pct_afec}% con afectación`, ` ${r.con_afec} de ${r.count} personas`]; }}}
+    },
+    scales:{
+      y:{ beginAtZero:true, max: Math.max(...re_.map(r=>r.pct_afec))*1.2, ticks:{callback:v=>v+'%'}, grid:{color:'#e7e5e4'} },
+      x:{ grid:{display:false}, ticks:{font:{size:10}} }
+    }
+  }
+});
+
+// ============ Chart afectación por género ============
+const gxa = DATA.genero_x_afec;
+new Chart(document.getElementById('chartAfecGenero'),{
+  type:'bar',
+  data:{
+    labels: gxa.map(g=>`${g.genero} (n=${g.total})`),
+    datasets:[
+      { label:'Con afectación', data: gxa.map(g=>g.con_afec), backgroundColor: C.red, borderRadius:5, stack:'a' },
+      { label:'Sin afectación', data: gxa.map(g=>g.total-g.con_afec), backgroundColor: C.green, borderRadius:5, stack:'a' },
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'top', align:'end'},
+      tooltip:{ callbacks:{ afterTitle:(items)=>` ${gxa[items[0].dataIndex].pct}% afectación` }}
+    },
+    scales:{
+      x:{ stacked:true, grid:{display:false} },
+      y:{ stacked:true, beginAtZero:true, grid:{color:'#e7e5e4'} }
+    }
+  }
+});
+
+// ============ IMC bar ============
+new Chart(document.getElementById('chartIMCBar'),{
+  type:'bar',
+  data:{
+    labels: imc.map(i=>i.tipo),
+    datasets:[{
+      label:'Personas',
+      data: imc.map(i=>i.count),
+      backgroundColor: imc.map(i=> imcColorMap[i.tipo] || C.slate),
+      borderRadius:6, maxBarThickness:60,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{ callbacks:{ label:(it)=>{ const t = imc[it.dataIndex]; return ` ${t.count} personas (${t.pct}%)`; }}}
+    },
+    scales:{
+      y:{ beginAtZero:true, grid:{color:'#e7e5e4'} },
+      x:{ grid:{display:false}, ticks:{font:{size:12, weight:'600'}} }
+    }
+  }
+});
+
+// ============ IMC Risk (% con afec por IMC) ============
+new Chart(document.getElementById('chartIMCRisk'),{
+  type:'bar',
+  data:{
+    labels: ixa.map(r=>r.imc),
+    datasets:[{
+      label:'% con afectación',
+      data: ixa.map(r=>r.pct),
+      backgroundColor: ixa.map(r=> r.pct > 30 ? C.red : r.pct > 15 ? C.amber : C.green),
+      borderRadius:6, maxBarThickness:60,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{ callbacks:{ label:(it)=>{ const r = ixa[it.dataIndex]; return [` ${r.pct}% con afectación`, ` ${r.con_afec} de ${r.total} personas`]; }}}
+    },
+    scales:{
+      y:{ beginAtZero:true, max: 50, ticks:{callback:v=>v+'%'}, grid:{color:'#e7e5e4'} },
+      x:{ grid:{display:false}, ticks:{font:{size:12, weight:'600'}} }
+    }
+  }
+});
+
+// ============ Tabla IMC ============
+document.querySelector('#tblIMC tbody').innerHTML = ixa.map(r=>{
+  const cls = r.pct > 30 ? 'bad' : r.pct > 15 ? '' : 'good';
+  return `<tr>
+    <td><strong>${r.imc}</strong></td>
+    <td class="num">${r.total}</td>
+    <td class="num"><span class="tag ${r.con_afec>10?'tag-red':r.con_afec>0?'tag-amber':'tag-slate'}">${r.con_afec}</span></td>
+    <td class="num">${r.pct}%</td>
+    <td><div class="bar-cell"><div class="barbg"><div class="barfill ${cls}" style="width:${Math.min(r.pct*2,100)}%"></div></div><div class="pcttxt">${r.pct}%</div></div></td>
+  </tr>`;
+}).join('');
+
+// ============ Demografia ============
+new Chart(document.getElementById('chartGenero'),{
+  type:'doughnut',
+  data:{
+    labels: DATA.genero.map(g=>g.tipo),
+    datasets:[{
+      data: DATA.genero.map(g=>g.count),
+      backgroundColor:[C.dark, C.orange],
+      borderWidth:0,
+    }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{position:'bottom'}} }
+});
+
+new Chart(document.getElementById('chartEdad'),{
+  type:'bar',
+  data:{
+    labels: re_.map(r=>r.rango),
+    datasets:[{
+      label:'Personas',
+      data: re_.map(r=>r.count),
+      backgroundColor: C.orange,
+      borderRadius:5, maxBarThickness:36,
+    }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ beginAtZero:true, grid:{color:'#e7e5e4'}, ticks:{font:{size:10}} },
+      y:{ grid:{display:false}, ticks:{font:{size:10}} }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartOperacion'),{
+  type:'doughnut',
+  data:{
+    labels: DATA.operacion.map(o=>o.tipo),
+    datasets:[{
+      data: DATA.operacion.map(o=>o.count),
+      backgroundColor:[C.dark, C.orange, C.amber, C.slate],
+      borderWidth:0,
+    }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{position:'bottom', labels:{font:{size:11}}}} }
+});
+
+// ============ Cargo Familia grouped bar ============
+const cf = DATA.cargo_familia;
+new Chart(document.getElementById('chartCargoFam'),{
+  type:'bar',
+  data:{
+    labels: cf.map(f=>`${f.familia} (n=${f.count})`),
+    datasets:[
+      { label:'% con afectación', data: cf.map(f=>f.pct_afec), backgroundColor: C.red, borderRadius:5 },
+      { label:'% sobrepeso/obesidad', data: cf.map(f=>f.pct_so), backgroundColor: C.amber, borderRadius:5 },
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'top', align:'end'},
+      tooltip:{ callbacks:{ label:(it)=>` ${it.dataset.label}: ${it.parsed.y}%` }}
+    },
+    scales:{
+      y:{ beginAtZero:true, max:100, ticks:{callback:v=>v+'%'}, grid:{color:'#e7e5e4'} },
+      x:{ grid:{display:false}, ticks:{font:{size:11, weight:'600'}} }
+    }
+  }
+});
+
+document.querySelector('#tblCargoFam tbody').innerHTML = cf.map(f=>{
+  const clsA = f.pct_afec > 20 ? 'bad' : f.pct_afec > 10 ? '' : 'good';
+  return `<tr>
+    <td><strong>${f.familia}</strong></td>
+    <td class="num">${f.count}</td>
+    <td class="num"><span class="tag ${f.con_afec>10?'tag-red':f.con_afec>0?'tag-amber':'tag-green'}">${f.con_afec}</span></td>
+    <td><div class="bar-cell"><div class="barbg"><div class="barfill ${clsA}" style="width:${f.pct_afec*3}%"></div></div><div class="pcttxt">${f.pct_afec}%</div></div></td>
+    <td class="num">${f.sobrepeso_obesidad}</td>
+    <td><div class="bar-cell"><div class="barbg"><div class="barfill ${f.pct_so>50?'bad':f.pct_so>30?'':'good'}" style="width:${f.pct_so}%"></div></div><div class="pcttxt">${f.pct_so}%</div></div></td>
+  </tr>`;
+}).join('');
+
+document.querySelector('#tblCargoDet tbody').innerHTML = DATA.cargo_detalle.map(c=>{
+  const cls = c.pct_afec > 20 ? 'bad' : c.pct_afec > 10 ? '' : 'good';
+  return `<tr>
+    <td><strong>${c.cargo}</strong></td>
+    <td class="num">${c.count}</td>
+    <td class="num"><span class="tag ${c.con_afec>3?'tag-red':c.con_afec>0?'tag-amber':'tag-green'}">${c.con_afec}</span></td>
+    <td><div class="bar-cell"><div class="barbg"><div class="barfill ${cls}" style="width:${Math.min(c.pct_afec*3,100)}%"></div></div><div class="pcttxt">${c.pct_afec}%</div></div></td>
+  </tr>`;
+}).join('');
+
+// ============ Detalle personal ============
+const afecOptions = [...new Set(DATA.colab_all.map(c=>c.afectacion))].sort();
+document.getElementById('filter-afec').innerHTML += afecOptions.map(a=>`<option>${a}</option>`).join('');
+const imcOptions = [...new Set(DATA.colab_all.map(c=>c.imc))].sort();
+document.getElementById('filter-imc').innerHTML += imcOptions.map(i=>`<option>${i}</option>`).join('');
+
+// Cargo filter (header)
+const cargosUnique = [...new Set(DATA.colab_all.map(c=>c.cargo))].sort();
+const cargoFilter = document.getElementById('filter-cargo');
+cargoFilter.innerHTML += cargosUnique.map(c=>`<option>${c}</option>`).join('');
+
+function imcTag(v){
+  const map = {'Normal':'tag-green','Sobrepeso':'tag-amber','Obesidad':'tag-red','Infrapeso':'tag-slate','Sin dato':'tag-slate'};
+  return `<span class="tag ${map[v]||'tag-slate'}">${v}</span>`;
+}
+function afecTag(v, tiene){
+  if (!tiene) return '<span class="tag tag-green">Ninguna</span>';
+  return `<span class="tag tag-red">${v}</span>`;
+}
+
+function renderDetalle(){
+  const q = document.getElementById('search-colab').value.toLowerCase().trim();
+  const fa = document.getElementById('filter-afec').value;
+  const fi = document.getElementById('filter-imc').value;
+  const fc = cargoFilter.value;
+  const onlyAfec = document.getElementById('filter-solo-afec').value;
+  const filtered = DATA.colab_all.filter(c=>{
+    if (fa && c.afectacion !== fa) return false;
+    if (fi && c.imc !== fi) return false;
+    if (fc && c.cargo !== fc) return false;
+    if (onlyAfec==='afec' && !c.tiene_afec) return false;
+    if (onlyAfec==='sin' && c.tiene_afec) return false;
+    if (q) {
+      const h = (c.nombre+' '+c.cargo+' '+c.imc+' '+c.afectacion).toLowerCase();
+      if (!h.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('detalle-count').textContent = `${DATA.colab_all.length} personas`;
+  document.getElementById('colab-shown').textContent = `Mostrando ${filtered.length} de ${DATA.colab_all.length}`;
+  document.querySelector('#tblDetalle tbody').innerHTML = filtered.map(c=>`
+    <tr>
+      <td><strong>${c.nombre}</strong></td>
+      <td>${c.genero==='Femenino'?'<span class="tag tag-orange">F</span>':'<span class="tag tag-dark">M</span>'}</td>
+      <td class="num">${c.edad}</td>
+      <td>${c.cargo}</td>
+      <td>${imcTag(c.imc)}</td>
+      <td>${afecTag(c.afectacion, c.tiene_afec)}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Sin resultados</td></tr>';
+}
+['search-colab','filter-afec','filter-imc','filter-solo-afec'].forEach(id=>document.getElementById(id).addEventListener('input', renderDetalle));
+cargoFilter.addEventListener('change', renderDetalle);
+renderDetalle();
+</script>
+</body>
+</html>
